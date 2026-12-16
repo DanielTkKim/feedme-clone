@@ -1,7 +1,7 @@
 "use client";
 
 import { CopyIcon, DownloadIcon, InfoIcon, ArrowUpRightIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -20,9 +20,9 @@ const PRESETS = ["요약해줘", "한국어로 번역해줘", "쉽게 설명해�
 const CUSTOM = "custom";
 const SERVICES: LlmService[] = ["claude"];
 
-type Props = { title: string; markdown: string };
+type Props = { title: string; markdown: string; action?: ReactNode };
 
-export function ExportBar({ title, markdown }: Props) {
+export function ExportBar({ title, markdown, action }: Props) {
   // 선택된 칩 하나(또는 없음). 이 컴포넌트는 변환 결과마다 key로 새로 만들어져 선택이 초기화된다.
   const [selected, setSelected] = useState<string | null>(null);
   const [custom, setCustom] = useState("");
@@ -74,6 +74,7 @@ export function ExportBar({ title, markdown }: Props) {
           <DownloadIcon data-icon="inline-start" />
           .md 다운로드
         </Button>
+        {action}
       </div>
 
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="프롬프트">

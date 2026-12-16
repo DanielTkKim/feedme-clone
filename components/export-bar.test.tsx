@@ -91,3 +91,11 @@ test("복사하기는 프롬프트 없이 Markdown만 클립보드에 넣는다 
   await user.click(screen.getByRole("button", { name: /복사하기/ }));
   expect(await navigator.clipboard.readText()).toBe("# 본문");
 });
+
+test("action 자리의 내용은 복사하기와 같은 줄의 내보내기 영역 안에 놓인다 (저장 버튼 자리)", () => {
+  render(<ExportBar title="글" markdown="x" action={<button>저장</button>} />);
+  const bar = screen.getByTestId("export-bar");
+  const save = screen.getByRole("button", { name: "저장" });
+  expect(bar).toContainElement(save);
+  expect(save.parentElement).toBe(screen.getByRole("button", { name: /복사하기/ }).parentElement);
+});

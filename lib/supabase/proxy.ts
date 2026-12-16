@@ -38,9 +38,12 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const user = data?.claims
 
-  // Only /settings requires a signed-in user.
+  // Only /settings and /saved require a signed-in user.
   const pathname = request.nextUrl.pathname
-  if (!user && (pathname === '/settings' || pathname.startsWith('/settings/'))) {
+  const isProtected = ['/settings', '/saved'].some(
+    (base) => pathname === base || pathname.startsWith(`${base}/`)
+  )
+  if (!user && isProtected) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
     url.search = ''
