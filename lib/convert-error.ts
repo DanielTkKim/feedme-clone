@@ -24,7 +24,11 @@ export const ERROR_MESSAGES: Record<
 };
 
 export class ConvertError extends Error {
-  constructor(public readonly code: ConvertErrorCode) {
-    super(code);
+  // detail은 화면에 보이지 않고 서버 로그에만 남는다.
+  constructor(
+    public readonly code: ConvertErrorCode,
+    public readonly detail?: string,
+  ) {
+    super(detail ? `${code}: ${detail}` : code);
   }
 }

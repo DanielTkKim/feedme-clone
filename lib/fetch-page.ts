@@ -69,7 +69,7 @@ function requestOnce(
           size += c.length;
           if (size > MAX_BYTES) {
             req.destroy();
-            reject(new ConvertError("fetch"));
+            reject(new ConvertError("fetch", `응답이 ${MAX_BYTES}바이트를 넘음`));
             return;
           }
           chunks.push(c);
@@ -106,28 +106,32 @@ export async function fetchPage(input: string): Promise<Page> {
       const res = await requestOnce(url, signal);
       if (res.status >= 300 && res.status < 400) {
         const location = res.headers.location;
-        if (!location) throw new ConvertError("fetch");
+        if (!location) {
+          throw new ConvertError("fetch", `리디렉션 ${res.status}에 Location 없음`);
+        }
         let next: URL;
         try {
           next = new URL(location, url);
         } catch {
-          throw new ConvertError("fetch");
+          throw new ConvertError("fetch", `잘못된 Location: ${location}`);
         }
         if (next.protocol !== "http:" && next.protocol !== "https:") {
-          throw new ConvertError("fetch");
+          throw new ConvertError("fetch", `지원하지 않는 리디렉션 프로토콜: ${next.protocol}`);
         }
         assertPublicHost(next);
         url = next;
         continue;
       }
-      if (res.status < 200 || res.status >= 300) throw new ConvertError("fetch");
+      if (res.status < 200 || res.status >= 300) {
+        throw new ConvertError("fetch", `HTTP ${res.status} (${url.hostname})`);
+      }
       const contentType = String(res.headers["content-type"] ?? "");
       if (contentType && !/html|xml|text\/plain/i.test(contentType)) {
-        throw new ConvertError("fetch");
+        throw new ConvertError("fetch", `HTML이 아닌 응답: ${contentType}`);
       }
       return { html: decode(res.body, contentType), finalUrl: url };
     }
-    throw new ConvertError("fetch");
+    throw new ConvertError("fetch", `리디렉션이 ${MAX_REDIRECTS}회를 넘음`);
   } catch (e) {
     throw normalize(e);
   }
@@ -138,5 +142,9 @@ function normalize(e: unknown): ConvertError {
   // lookup 콜백에 넘긴 ConvertError는 소켓 오류로 감싸여 나오지 않고 그대로 전달된다.
   const cause = (e as { cause?: unknown })?.cause;
   if (cause instanceof ConvertError) return cause;
-  return new ConvertError("fetch");
+  const err = e as { name?: string; code?: string; message?: string };
+  return new ConvertError(
+    "fetch",
+    `요청 실패: ${err?.name ?? "Error"} ${err?.code ?? ""} ${err?.message ?? ""}`.trim(),
+  );
 }
