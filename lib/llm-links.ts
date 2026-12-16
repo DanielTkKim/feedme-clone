@@ -4,7 +4,7 @@ export const LLM_SERVICES: Record<
   LlmService,
   { label: string; base: string; maxUrlLength: number }
 > = {
-  // 한계값은 로그인한 claude.ai에서 직접 잰 값이다. docs/specs/url-to-markdown/spec.md의 "주소 길이 측정"을 본다.
+  // 한계값은 로그인한 claude.ai에서 직접 잰 값이다. docs/decisions/llm-handoff.md를 본다.
   claude: { label: "Claude", base: "https://claude.ai/new?q=", maxUrlLength: 64000 },
 };
 
