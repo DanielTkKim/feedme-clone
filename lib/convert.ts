@@ -1,5 +1,5 @@
 import { Defuddle } from "defuddle/node";
-import { JSDOM, VirtualConsole } from "jsdom";
+import { parseHTML } from "linkedom";
 
 import { ConvertError } from "@/lib/convert-error";
 import { fetchPage } from "@/lib/fetch-page";
@@ -17,14 +17,10 @@ export async function htmlToMarkdown(
   html: string,
   url: string,
 ): Promise<ConvertResult> {
-  // 스크립트를 실행하지 않고, 페이지의 CSS 파싱 경고를 서버 로그에 남기지 않는다.
-  const dom = new JSDOM(html, { url, virtualConsole: new VirtualConsole() });
-  let result;
-  try {
-    result = await Defuddle(dom.window.document, url, { markdown: true });
-  } finally {
-    dom.window.close();
-  }
+  // linkedom은 스크립트를 실행하지 않는다. jsdom은 Vercel 함수 런타임에서
+  // 불러오지 못해 쓰지 않는다(docs/decisions/server-side-fetching.md).
+  const { document } = parseHTML(html);
+  const result = await Defuddle(document, url, { markdown: true });
   const markdown = (result.content ?? "").trim();
   if (!markdown) throw new ConvertError("empty");
   const domain = result.domain || new URL(url).hostname;
