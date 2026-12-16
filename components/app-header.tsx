@@ -1,32 +1,39 @@
-"use client";
+import Link from "next/link";
 
-import { MoonIcon, SunIcon } from "lucide-react";
-import { useTheme } from "next-themes";
+import { LogoutButton } from "@/components/logout-button";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { buttonVariants } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/server";
 
-import { Button } from "@/components/ui/button";
+export async function AppHeader() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const isSignedIn = Boolean(data?.claims);
 
-export function AppHeader() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const dark = resolvedTheme === "dark";
   return (
     <header className="border-b">
       <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2 font-semibold">
+        <Link href="/" className="flex items-center gap-2 font-semibold">
           <span className="grid size-7 place-items-center rounded-lg bg-primary font-mono text-xs text-primary-foreground">
             md
           </span>
           URL to Markdown
-        </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="다크모드 전환"
-          title="다크모드 전환"
-          onClick={() => setTheme(dark ? "light" : "dark")}
-        >
-          <MoonIcon className="dark:hidden" />
-          <SunIcon className="hidden dark:block" />
-        </Button>
+        </Link>
+        <nav className="flex items-center gap-2">
+          {isSignedIn ? (
+            <>
+              <Link href="/settings" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                설정
+              </Link>
+              <LogoutButton />
+            </>
+          ) : (
+            <Link href="/auth/login" className={buttonVariants({ size: "sm" })}>
+              로그인
+            </Link>
+          )}
+          <ThemeToggle />
+        </nav>
       </div>
     </header>
   );
