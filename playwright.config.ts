@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://localhost:3000";
+// 3000번 포트가 다른 개발 서버에 쓰이는 환경에서는 PORT로 바꿔 실행한다.
+const port = process.env.PORT ?? "3000";
+const baseURL = `http://localhost:${port}`;
 
 // 브라우저가 이미 설치된 환경(예: Claude Code 원격 세션)에서는
 // PLAYWRIGHT_CHROMIUM_PATH로 실행 파일을 직접 지정한다.
