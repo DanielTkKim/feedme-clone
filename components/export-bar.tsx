@@ -18,7 +18,7 @@ import {
 
 const PRESETS = ["요약해줘", "한국어로 번역해줘", "쉽게 설명해줘"] as const;
 const CUSTOM = "custom";
-const SERVICES: LlmService[] = ["chatgpt", "claude"];
+const SERVICES: LlmService[] = ["claude"];
 
 type Props = { title: string; markdown: string };
 

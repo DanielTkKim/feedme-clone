@@ -1,11 +1,11 @@
-export type LlmService = "chatgpt" | "claude";
+export type LlmService = "claude";
 
 export const LLM_SERVICES: Record<
   LlmService,
   { label: string; base: string; maxUrlLength: number }
 > = {
-  chatgpt: { label: "ChatGPT", base: "https://chatgpt.com/?q=", maxUrlLength: 8000 },
-  claude: { label: "Claude", base: "https://claude.ai/new?q=", maxUrlLength: 8000 },
+  // 한계값은 로그인한 claude.ai에서 직접 잰 값이다. docs/specs/url-to-markdown/spec.md의 "주소 길이 측정"을 본다.
+  claude: { label: "Claude", base: "https://claude.ai/new?q=", maxUrlLength: 64000 },
 };
 
 /** 프롬프트, 빈 줄, Markdown 순으로 이어 붙인다. 프롬프트가 없으면 Markdown만. */

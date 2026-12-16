@@ -14,7 +14,7 @@ const LONG = {
   ...SHORT,
   title: "긴 글",
   author: "",
-  markdown: "가".repeat(LLM_SERVICES.chatgpt.maxUrlLength),
+  markdown: "가".repeat(LLM_SERVICES.claude.maxUrlLength),
 };
 
 async function mockConvert(page: Page, body: object, status = 200) {
@@ -105,7 +105,7 @@ test(".md 다운로드는 제목 기반 파일명에 같은 내용을 담는다 
 
 test("열기는 새 탭에서 프롬프트, 빈 줄, Markdown을 쿼리로 넘긴다 (기준 7)", async ({ page, context }) => {
   await mockConvert(page, SHORT);
-  await context.route(/chatgpt\.com|claude\.ai/, (route) => route.fulfill({ body: "ok" }));
+  await context.route(/claude\.ai/, (route) => route.fulfill({ body: "ok" }));
   await convert(page);
   await page.getByRole("button", { name: "쉽게 설명해줘" }).click();
   const [popup] = await Promise.all([
@@ -120,7 +120,6 @@ test("열기는 새 탭에서 프롬프트, 빈 줄, Markdown을 쿼리로 넘�
 test("긴 글은 열기가 막히고 복사·다운로드는 동작한다 (기준 8)", async ({ page }) => {
   await mockConvert(page, LONG);
   await convert(page);
-  await expect(page.getByRole("button", { name: "ChatGPT로 열기" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Claude로 열기" })).toBeDisabled();
   await expect(
     page.getByText("글이 길어 바로 열 수 없습니다. 복사하기나 .md 다운로드를 이용하세요."),
@@ -199,7 +198,7 @@ test.describe("390px 폭 (기준 13)", () => {
     const input = await page.getByLabel("웹 페이지 URL").boundingBox();
     const button = await page.getByRole("button", { name: "변환", exact: true }).boundingBox();
     expect(button!.y).toBeGreaterThan(input!.y + input!.height - 1);
-    for (const name of ["복사하기", ".md 다운로드", "요약해줘", "한국어로 번역해줘", "쉽게 설명해줘", "직접 입력", "ChatGPT로 열기", "Claude로 열기"]) {
+    for (const name of ["복사하기", ".md 다운로드", "요약해줘", "한국어로 번역해줘", "쉽게 설명해줘", "직접 입력", "Claude로 열기"]) {
       const el = page.getByRole("button", { name });
       await el.scrollIntoViewIfNeeded();
       await expect(el).toBeVisible();

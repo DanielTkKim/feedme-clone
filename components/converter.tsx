@@ -77,8 +77,8 @@ export function Converter() {
           웹 페이지를 Markdown으로
         </h1>
         <p className="text-muted-foreground">
-          URL을 붙여넣으면 본문만 뽑아 Markdown으로 바꿔 드립니다. 그대로 ChatGPT나 Claude에
-          넘길 수 있습니다.
+          URL을 붙여넣으면 본문만 뽑아 Markdown으로 바꿔 드립니다. 그대로 Claude에 넘길 수
+          있습니다.
         </p>
       </div>
 

@@ -23,25 +23,22 @@ describe("buildOpenUrl", () => {
     const u = new URL(buildOpenUrl("claude", "요약해줘", "a&b"));
     expect(u.origin + u.pathname).toBe("https://claude.ai/new");
     expect(u.searchParams.get("q")).toBe("요약해줘\n\na&b");
-    const g = new URL(buildOpenUrl("chatgpt", "", "x"));
-    expect(g.origin).toBe("https://chatgpt.com");
-    expect(g.searchParams.get("q")).toBe("x");
   });
 });
 
 describe("canOpen", () => {
   test("한계 이하는 열 수 있고 넘으면 못 연다", () => {
-    const limit = LLM_SERVICES.chatgpt.maxUrlLength;
-    expect(canOpen("chatgpt", "", "a".repeat(100))).toBe(true);
-    const room = limit - LLM_SERVICES.chatgpt.base.length;
-    expect(canOpen("chatgpt", "", "a".repeat(room))).toBe(true);
-    expect(canOpen("chatgpt", "", "a".repeat(room + 1))).toBe(false);
+    const limit = LLM_SERVICES.claude.maxUrlLength;
+    expect(canOpen("claude", "", "a".repeat(100))).toBe(true);
+    const room = limit - LLM_SERVICES.claude.base.length;
+    expect(canOpen("claude", "", "a".repeat(room))).toBe(true);
+    expect(canOpen("claude", "", "a".repeat(room + 1))).toBe(false);
   });
   test("한글은 인코딩된 길이로 판단한다", () => {
-    const room = LLM_SERVICES.chatgpt.maxUrlLength - LLM_SERVICES.chatgpt.base.length;
+    const room = LLM_SERVICES.claude.maxUrlLength - LLM_SERVICES.claude.base.length;
     // 한글 한 글자는 인코딩 후 9자
-    expect(canOpen("chatgpt", "", "가".repeat(Math.floor(room / 9)))).toBe(true);
-    expect(canOpen("chatgpt", "", "가".repeat(Math.floor(room / 9) + 1))).toBe(false);
+    expect(canOpen("claude", "", "가".repeat(Math.floor(room / 9)))).toBe(true);
+    expect(canOpen("claude", "", "가".repeat(Math.floor(room / 9) + 1))).toBe(false);
   });
 });
 

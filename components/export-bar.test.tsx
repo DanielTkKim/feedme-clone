@@ -23,8 +23,8 @@ function queryOf(call: unknown[]) {
 test("프롬프트를 고르지 않으면 Markdown만 채워 연다 (수용 기준 7)", async () => {
   const user = userEvent.setup();
   render(<ExportBar title="글" markdown="# 본문" />);
-  await user.click(screen.getByRole("button", { name: /ChatGPT로 열기/ }));
-  expect(String(openSpy.mock.calls[0][0])).toMatch(/^https:\/\/chatgpt\.com\/\?q=/);
+  await user.click(screen.getByRole("button", { name: /Claude로 열기/ }));
+  expect(String(openSpy.mock.calls[0][0])).toMatch(/^https:\/\/claude\.ai\/new\?q=/);
   expect(queryOf(openSpy.mock.calls[0])).toBe("# 본문");
 });
 
@@ -57,14 +57,13 @@ test("직접 입력을 고르면 입력 필드가 나타나고 그 값이 프롬
   expect(screen.queryByLabelText("직접 입력 프롬프트")).toBeNull();
   await user.click(screen.getByRole("button", { name: "직접 입력" }));
   await user.type(screen.getByLabelText("직접 입력 프롬프트"), "핵심만");
-  await user.click(screen.getByRole("button", { name: /ChatGPT로 열기/ }));
+  await user.click(screen.getByRole("button", { name: /Claude로 열기/ }));
   expect(queryOf(openSpy.mock.calls[0])).toBe("핵심만\n\nx");
 });
 
 test("긴 글은 열기 버튼을 막고 안내를 보이며 복사·다운로드는 그대로다 (수용 기준 8)", () => {
-  const long = "a".repeat(LLM_SERVICES.chatgpt.maxUrlLength + 10);
+  const long = "a".repeat(LLM_SERVICES.claude.maxUrlLength + 10);
   render(<ExportBar title="글" markdown={long} />);
-  expect(screen.getByRole("button", { name: /ChatGPT로 열기/ })).toBeDisabled();
   expect(screen.getByRole("button", { name: /Claude로 열기/ })).toBeDisabled();
   expect(screen.getByText(/글이 길어 바로 열 수 없습니다/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /복사하기/ })).toBeEnabled();
@@ -74,15 +73,15 @@ test("긴 글은 열기 버튼을 막고 안내를 보이며 복사·다운로�
 test("프롬프트 길이 때문에 한계를 넘으면 버튼이 막혔다가 해제하면 풀린다", async () => {
   const user = userEvent.setup();
   const room =
-    LLM_SERVICES.chatgpt.maxUrlLength - LLM_SERVICES.chatgpt.base.length;
+    LLM_SERVICES.claude.maxUrlLength - LLM_SERVICES.claude.base.length;
   const markdown = "a".repeat(room - 20);
   render(<ExportBar title="글" markdown={markdown} />);
-  const gpt = screen.getByRole("button", { name: /ChatGPT로 열기/ });
-  expect(gpt).toBeEnabled();
+  const open = screen.getByRole("button", { name: /Claude로 열기/ });
+  expect(open).toBeEnabled();
   await user.click(screen.getByRole("button", { name: "한국어로 번역해줘" }));
-  expect(gpt).toBeDisabled();
+  expect(open).toBeDisabled();
   await user.click(screen.getByRole("button", { name: "한국어로 번역해줘" }));
-  expect(gpt).toBeEnabled();
+  expect(open).toBeEnabled();
 });
 
 test("복사하기는 프롬프트 없이 Markdown만 클립보드에 넣는다 (수용 기준 4)", async () => {
