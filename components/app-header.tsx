@@ -22,6 +22,9 @@ export async function AppHeader() {
         <nav className="flex items-center gap-2">
           {isSignedIn ? (
             <>
+              <Link href="/saved" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                저장한 글
+              </Link>
               <Link href="/settings" className={buttonVariants({ variant: "ghost", size: "sm" })}>
                 설정
               </Link>

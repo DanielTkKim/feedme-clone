@@ -3,11 +3,11 @@
 import { ArrowDownToLineIcon, Loader2Icon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
-import { ExportBar } from "@/components/export-bar";
-import { MarkdownView } from "@/components/markdown-view";
+import { ResultCard } from "@/components/result-card";
+import { SaveAction } from "@/components/save-action";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Empty,
   EmptyDescription,
@@ -33,7 +33,7 @@ type View =
   | { kind: "error"; code: ConvertErrorCode }
   | { kind: "result"; id: number; data: Result };
 
-export function Converter() {
+export function Converter({ signedIn }: { signedIn: boolean }) {
   const [url, setUrl] = useState("");
   const [view, setView] = useState<View>({ kind: "empty" });
   const [seq, setSeq] = useState(0);
@@ -159,27 +159,11 @@ export function Converter() {
       )}
 
       {view.kind === "result" && (
-        <Card className="gap-0 py-0">
-          <CardHeader className="border-b px-4 py-5 sm:px-6">
-            <CardTitle className="text-xl leading-snug">{view.data.title}</CardTitle>
-            <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-sm text-muted-foreground">
-              {view.data.author && <span>{view.data.author}</span>}
-              <a
-                href={view.data.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-4"
-              >
-                {view.data.domain} ↗
-              </a>
-              <span>본문 {view.data.markdown.length.toLocaleString("ko-KR")}자</span>
-            </div>
-          </CardHeader>
-          <ExportBar key={view.id} title={view.data.title} markdown={view.data.markdown} />
-          <CardContent className="px-4 py-5 sm:px-6">
-            <MarkdownView markdown={view.data.markdown} />
-          </CardContent>
-        </Card>
+        <ResultCard
+          key={view.id}
+          {...view.data}
+          action={<SaveAction signedIn={signedIn} article={view.data} />}
+        />
       )}
     </div>
   );
