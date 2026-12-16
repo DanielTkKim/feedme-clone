@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDownToLineIcon, Loader2Icon, TriangleAlertIcon, XIcon } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { ExportBar } from "@/components/export-bar";
 import { MarkdownView } from "@/components/markdown-view";
@@ -37,6 +37,8 @@ export function Converter() {
   const [url, setUrl] = useState("");
   const [view, setView] = useState<View>({ kind: "empty" });
   const [seq, setSeq] = useState(0);
+  // 가장 최근 요청의 번호. 지우기가 번호를 올려, 이미 보낸 요청의 응답은 버린다.
+  const latest = useRef(0);
 
   const loading = view.kind === "loading";
 
@@ -44,6 +46,7 @@ export function Converter() {
     e.preventDefault();
     const value = url.trim();
     if (!value || loading) return;
+    const mine = ++latest.current;
     setView({ kind: "loading" });
     let next: View;
     try {
@@ -62,10 +65,12 @@ export function Converter() {
     } catch {
       next = { kind: "error", code: "fetch" };
     }
+    if (mine !== latest.current) return;
     setView(next);
   }
 
   function clear() {
+    latest.current++;
     setUrl("");
     setView({ kind: "empty" });
   }

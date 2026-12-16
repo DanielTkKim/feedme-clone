@@ -208,3 +208,17 @@ test.describe("390px 폭 (기준 13)", () => {
     }
   });
 });
+
+test("변환 중에 지우기를 누르면 늦게 온 응답이 화면을 되살리지 않는다 (기준 3)", async ({ page }) => {
+  await page.route("**/api/convert", async (route) => {
+    await new Promise((r) => setTimeout(r, 800));
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(SHORT) });
+  });
+  await convert(page);
+  await expect(page.getByTestId("loading")).toBeVisible();
+  await page.getByRole("button", { name: "지우기" }).click();
+  await page.waitForTimeout(1200);
+  await expect(page.getByLabel("웹 페이지 URL")).toHaveValue("");
+  await expect(page.getByText(SHORT.title)).toHaveCount(0);
+  await expect(page.getByText("변환할 페이지의 URL을 입력하세요")).toBeVisible();
+});
